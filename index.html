@@ -70,6 +70,51 @@
     ::selection { background: #C6A15B; color: #22102B; }
     #size-guide { display: none; }
 
+    /* EAGLE LOADER — Cup2Eat Demo-7 loading pattern: full-screen brand
+       screen, wordmark letters stagger in, tagline rises under it, exit is
+       a slide-up. Skin: deep plum-black + antique gold, from the EJ crest.
+       Progress is REAL — driven by preloading the page images in the
+       loader script at the end of body, so no photo pops in late. */
+    #ejLoader {
+      position: fixed; inset: 0; z-index: 999; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      background: radial-gradient(120% 90% at 50% 0%, #2E1738 0%, #1B0D22 55%, #0C0510 100%);
+      transition: transform .7s cubic-bezier(.76, 0, .24, 1);
+    }
+    #ejLoader.ej-done { transform: translateY(-100%); }
+    .ej-badge-wrap {
+      position: relative; width: 112px; height: 112px; border-radius: 50%; overflow: hidden;
+      border: 2px solid rgba(198, 161, 91, .85); box-shadow: 0 14px 34px rgba(0, 0, 0, .55);
+      animation: ejBadgeIn .8s cubic-bezier(.2, .9, .3, 1.2) both;
+    }
+    .ej-badge { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ej-badge-wrap::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 236, 190, .55) 48%, transparent 62%);
+      transform: translateX(-130%); animation: ejSweep 2.2s ease-in-out infinite;
+    }
+    @keyframes ejSweep { 0% { transform: translateX(-130%); } 55%, 100% { transform: translateX(130%); } }
+    @keyframes ejBadgeIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+    .ej-word {
+      display: flex; font-family: 'Cinzel Decorative', 'Cormorant Garamond', serif; font-weight: 700;
+      font-size: clamp(34px, 10vw, 46px); letter-spacing: .18em; color: #DDBB7A; line-height: 1;
+    }
+    .ej-word span { display: inline-block; opacity: 0; animation: ejLetter .7s cubic-bezier(.2, .9, .3, 1.35) forwards; }
+    @keyframes ejLetter { from { opacity: 0; transform: translateY(46px) scale(.6) rotate(6deg); } to { opacity: 1; transform: none; } }
+    .ej-tag {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600;
+      font-size: clamp(19px, 5.4vw, 25px); color: #C6A15B; transform: rotate(-2deg);
+      opacity: 0; animation: ejTag .6s ease-out .75s forwards;
+    }
+    @keyframes ejTag { from { opacity: 0; transform: rotate(-2deg) translateY(14px); } to { opacity: 1; transform: rotate(-2deg) none; } }
+    .ej-progress { width: min(240px, 62vw); height: 2px; background: rgba(198, 161, 91, .22); border-radius: 2px; overflow: hidden; margin-top: 10px; }
+    #ejBar { height: 100%; width: 0%; background: linear-gradient(90deg, #A97F2F, #DDBB7A); transition: width .25s ease; }
+    .ej-pct { font-family: 'Inter', sans-serif; font-size: 12px; letter-spacing: .28em; color: #C6A15B; }
+    @media (prefers-reduced-motion: reduce) {
+      .ej-badge-wrap, .ej-badge-wrap::after, .ej-word span, .ej-tag { animation: none !important; opacity: 1 !important; }
+      #ejLoader { transition: none; }
+    }
+
     .font-serif-luxury {
       font-family: 'Cormorant Garamond', Georgia, serif;
     }
@@ -318,6 +363,15 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between studio-backdrop">
+
+  <!-- EAGLE LOADER (Cup2Eat Demo-7 pattern; real image preloading — see script at end of body) -->
+  <div id="ejLoader" role="button" aria-label="Skip loading" title="Tap to skip">
+    <div class="ej-badge-wrap"><img class="ej-badge" src="data:image/jpeg;base64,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" alt="Eagle Jewellers EJ crest" /></div>
+    <div class="ej-word" aria-hidden="true"><span style="animation-delay:.05s">E</span><span style="animation-delay:.11s">A</span><span style="animation-delay:.17s">G</span><span style="animation-delay:.23s">L</span><span style="animation-delay:.29s">E</span></div>
+    <p class="ej-tag">Bridal Jewellery · Since 1987</p>
+    <div class="ej-progress"><div id="ejBar"></div></div>
+    <p class="ej-pct"><span id="ejPct">0%</span></p>
+  </div>
 
 
   <!-- MAIN STAGE CONTAINER -->
@@ -1879,6 +1933,61 @@ document.getElementById('btnSoundToggle').addEventListener('click', () => {
         });
       }
     })();
+  </script>
+
+  <!-- EAGLE LOADER SCRIPT: progress = real preload of every image on the
+       page (all <img> sources + the silk-section background). Reveal when
+       all are ready, never before 900ms, never after 6000ms. Tap skips.
+       Repeat visits in the same session skip instantly. -->
+  <script>
+  (function () {
+    var loader = document.getElementById('ejLoader');
+    if (!loader) return;
+    if (sessionStorage.getItem('ejSeen')) { loader.style.display = 'none'; return; }
+    sessionStorage.setItem('ejSeen', '1');
+    var pctEl = document.getElementById('ejPct'), barEl = document.getElementById('ejBar');
+    var urls = [], seen = {};
+    function add(u) { if (u && !seen[u]) { seen[u] = 1; urls.push(u); } }
+    document.querySelectorAll('img').forEach(function (im) { add(im.getAttribute('src')); });
+    var silk = document.querySelector('.sn-silk');
+    if (silk) {
+      var bg = getComputedStyle(silk).backgroundImage || '';
+      var m = bg.match(/url\("?(data:[^")]+)"?\)/);
+      if (m) add(m[1]);
+    }
+    var total = urls.length, done = 0, t0 = Date.now(), revealed = false;
+    function upd() {
+      var p = total ? Math.round(done / total * 100) : 100;
+      pctEl.textContent = p + '%'; barEl.style.width = p + '%';
+    }
+    function reveal() {
+      if (revealed) return; revealed = true;
+      var wait = Math.max(0, 900 - (Date.now() - t0));
+      setTimeout(function () {
+        loader.classList.add('ej-done');
+        setTimeout(function () { loader.style.display = 'none'; }, 760);
+      }, wait);
+    }
+    // Sequential preload with a short yield between images: this build's
+    // images are inline data URIs that would otherwise all complete in a
+    // single batch (0% -> 100% in one frame). Yielding lets each TRUE
+    // completion step paint, so the bar honestly sweeps as images land.
+    var idx = 0;
+    function step() {
+      if (idx >= urls.length) return;
+      var im = new Image();
+      im.onload = im.onerror = function () {
+        done++; upd();
+        if (done >= total) { reveal(); return; }
+        setTimeout(step, 16);
+      };
+      im.src = urls[idx++];
+    }
+    step();
+    upd();
+    setTimeout(reveal, 6000);
+    loader.addEventListener('click', reveal);
+  })();
   </script>
 </body>
 </html>
